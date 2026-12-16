@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Sing in Tune</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f31;--panel2:#1d2a40;--text:#f4f7fb;--muted:#a9b6c9;--green:#48d597;--yellow:#ffd166;--red:#ff7272;--blue:#82b7ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101c30,#080e18 70%);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 42px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.brand{font-weight:850;letter-spacing:-.04em;font-size:25px}.brand span{color:var(--green)}.tag{font-size:12px;color:var(--muted);border:1px solid #34445c;border-radius:99px;padding:7px 10px}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.05;letter-spacing:-.04em;margin:12px 0}.intro{color:var(--muted);line-height:1.5;margin:0 0 20px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.tab{border:1px solid #34445c;background:#121c2d;color:var(--muted);padding:12px 8px;border-radius:12px;font-weight:700}.tab.active{background:#244238;border-color:#3c9d78;color:#eafff5}
+.card{background:rgba(21,31,49,.96);border:1px solid #2b3a51;border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 12px 35px #0003}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.bigNote{font-size:clamp(56px,13vw,82px);font-weight:850;letter-spacing:-.07em;line-height:1;margin:8px 0}.sub{color:var(--muted);font-size:14px}
+button,select{font:inherit}button{cursor:pointer;border:0;border-radius:13px;padding:13px 16px;font-weight:800;color:#08151a;background:var(--green);transition:transform .08s,filter .15s}button:active{transform:scale(.98)}button.secondary{background:#263750;color:var(--text);border:1px solid #40536d}button.ghost{background:transparent;color:var(--muted);border:1px solid #40536d}button:disabled{opacity:.45;cursor:not-allowed}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.controls button{flex:1;min-width:130px}
+.meter{height:14px;border-radius:20px;background:linear-gradient(90deg,#ef7373 0%,#ef7373 25%,#d6a84e 40%,#48d597 48%,#48d597 52%,#d6a84e 60%,#ef7373 75%,#ef7373 100%);position:relative;margin:24px 4px 8px}
+.needle{position:absolute;top:-8px;left:50%;width:4px;height:30px;border-radius:4px;background:white;box-shadow:0 0 0 3px #fff3;transform:translateX(-50%);transition:left .08s}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.status{text-align:center;font-size:18px;font-weight:800;margin:10px 0 0;min-height:26px}
+.target{text-align:center;padding:12px 0 4px}.target .bigNote{margin:5px 0}
+.hz{text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
+.tip{background:#102c29;border:1px solid #245848;border-radius:14px;padding:12px 14px;color:#c9f5e2;font-size:13px;line-height:1.45;margin-top:14px}
+.hidden{display:none!important}.exerciseTitle{font-size:20px;font-weight:800;margin:5px 0}.steps{display:flex;gap:7px;margin:12px 0}.dot{height:7px;flex:1;background:#34445c;border-radius:10px}.dot.done{background:var(--green)}
+select{background:#1d2a40;color:var(--text);border:1px solid #40536d;border-radius:10px;padding:10px}
+.noteLine{display:flex;gap:5px;justify-content:center;align-items:end;height:92px;margin:14px 0}.noteBar{width:12%;max-width:48px;background:#385271;border-radius:7px 7px 2px 2px;position:relative}.noteBar.active{background:var(--green);box-shadow:0 0 18px #48d59755}
+footer{color:#8291a7;font-size:12px;line-height:1.5;text-align:center;margin:24px 8px}
+@media(min-width:600px){main{padding-top:32px}.card{padding:22px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="brand">Sing<span> in</span> Tune</div><div class="tag">Dad + Son practice</div></div>
+  <h1>Find your pitch.<br>Sing it confidently.</h1>
+  <p class="intro">A simple vocal practice tool for singing along to songs. Start with matching notes, then build toward short melodies. Ten minutes a day is plenty.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="tuner">Live tuner</button>
+    <button class="tab" data-tab="match">Match a note</button>
+    <button class="tab" data-tab="melody">Melody game</button>
+  </div>
+
+  <section id="tuner" class="panel">
+    <div class="card">
+      <div class="row"><div class="eyebrow">Your voice right now</div><div class="tag" id="micState">Mic off</div></div>
+      <div class="target"><div class="bigNote" id="liveNote">—</div><div class="sub" id="liveName">Start the microphone and sing a steady vowel</div></div>
+      <div class="hz" id="liveHz">Waiting for audio…</div>
+      <div class="meter"><div class="needle" id="needle"></div></div>
+      <div class="scale"><span>Flat</span><span>In tune</span><span>Sharp</span></div>
+      <div class="status" id="tuneStatus">Ready when you are</div>
+      <div class="controls"><button id="startMic">Start microphone</button><button class="secondary" id="stopMic" disabled>Stop</button></div>
+      <div class="tip">Tip: Sing “ah” comfortably, at a normal volume. Hold one note for 2–3 seconds. The tuner follows your pitch; it does not judge your voice quality.</div>
+    </div>
+  </section>
+
+  <section id="match" class="panel hidden">
+    <div class="card">
+      <div class="row"><div class="eyebrow">Exercise 1 · Match the note</div><select id="range"><option value="low">Lower range</option><option value="mid" selected>Middle range</option><option value="high">Higher range</option></select></div>
+      <div class="target"><div class="sub">Listen to the reference, then sing it</div><div class="bigNote" id="targetNote">C4</div><div class="sub" id="targetHz">261.6 Hz</div></div>
+      <div class="controls"><button id="playTarget">Play note</button><button class="secondary" id="newTarget">New note</button></div>
+      <div class="row" style="margin-top:20px"><div class="eyebrow">Your match</div><div id="matchScore" style="font-weight:800;color:var(--green)">—</div></div>
+      <div class="meter"><div class="needle" id="matchNeedle"></div></div>
+      <div class="scale"><span>Too low</span><span>Matched</span><span>Too high</span></div>
+      <div class="status" id="matchStatus">Start the microphone to try it</div>
+      <div class="tip">Listen first. Hum the note gently, then open your mouth into an “ah”. If the note feels uncomfortable, choose a different range.</div>
+    </div>
+  </section>
+
+  <section id="melody" class="panel hidden">
+    <div class="card">
+      <div class="eyebrow">Exercise 2 · Short melody</div>
+      <div class="exerciseTitle" id="melodyPrompt">Listen to the 3-note pattern</div>
+      <div class="noteLine" id="melodyBars"><div class="noteBar" style="height:38px"></div><div class="noteBar" style="height:62px"></div><div class="noteBar" style="height:48px"></div></div>
+      <div class="sub" id="melodyInstructions">Listen to the notes, then sing them back in the same order.</div>
+      <div class="controls"><button id="playMelody">Play melody</button><button class="secondary" id="nextMelody">New melody</button></div>
+      <div class="status" id="melodyStatus">Ready to listen</div>
+      <div class="tip">For now, use this as an ear-training exercise: listen, pause, and sing the pattern back. The live tuner above can help you check each note individually.</div>
+    </div>
+  </section>
+  <footer>Pitch estimates work best in a quiet room with the phone close by. This app processes microphone audio on your device and does not record or upload your voice. Use headphones if reference tones cause feedback.</footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let audioCtx=null,stream=null,source=null,analyser=null,raf=null,osc=null,activeTarget=261.63,melody=[],melodyIndex=0;
+const A4=440;
+function freqToMidi(f){return 69+12*Math.log2(f/A4)}
+function midiToFreq(n){return A4*Math.pow(2,(n-69)/12)}
+function noteName(m){const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];let n=Math.round(m);return names[(n%12+12)%12]+(Math.floor(n/12)-1)}
+function centsOff(f,target){return 1200*Math.log2(f/target)}
+function estimatePitch(buf,sr){
+ let rms=0;for(let i=0;i<buf.length;i++)rms+=buf[i]*buf[i];rms=Math.sqrt(rms/buf.length);if(rms<0.012)return null;
+ // Remove DC offset
+ let mean=0;for(let i=0;i<buf.length;i++)mean+=buf[i];mean/=buf.length;
+ const x=new Float32Array(buf.length);for(let i=0;i<buf.length;i++)x[i]=buf[i]-mean;
+ const minLag=Math.floor(sr/700),maxLag=Math.min(Math.floor(sr/70),x.length-2);
+ let bestLag=-1,best=-1;
+ // Normalized autocorrelation; favors stable periodic vocal fundamentals
+ for(let lag=minLag;lag<=maxLag;lag++){
+   let sum=0,a=0,b=0;
+   for(let i=0;i<x.length-lag;i++){let v=x[i],w=x[i+lag];sum+=v*w;a+=v*v;b+=w*w}
+   let corr=sum/Math.sqrt((a*b)||1);
+   if(corr>best){best=corr;bestLag=lag}
+ }
+ if(bestLag<0||best<0.55)return null;
+ // Refine around peak with parabolic interpolation
+ let c0=0,c1=0,c2=0;
+ function corrAt(lag){let s=0,a=0,b=0;for(let i=0;i<x.length-lag;i++){let v=x[i],w=x[i+lag];s+=v*w;a+=v*v;b+=w*w}return s/Math.sqrt((a*b)||1)}
+ c0=corrAt(bestLag-1);c1=corrAt(bestLag);c2=corrAt(bestLag+1);
+ let shift=.5*(c0-c2)/(c0-2*c1+c2||1);
+ let lag=bestLag+Math.max(-.5,Math.min(.5,shift));
+ return sr/lag;
+}
+async function startMic(){
+ try{
+  audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')await audioCtx.resume();
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  source=audioCtx.createMediaStreamSource(stream);analyser=audioCtx.createAnalyser();analyser.fftSize=4096;source.connect(analyser);
+  $('micState').textContent='Mic on';$('startMic').disabled=true;$('stopMic').disabled=false;
+  tick();
+ }catch(e){$('tuneStatus').textContent='Microphone unavailable. Allow mic access in browser settings.';$('micState').textContent='Mic blocked'}
+}
+function stopMic(){
+ if(raf)cancelAnimationFrame(raf);raf=null;
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;source=null;analyser=null;
+ $('micState').textContent='Mic off';$('startMic').disabled=false;$('stopMic').disabled=true;
+ $('liveNote').textContent='—';$('liveName').textContent='Start the microphone and sing a steady vowel';$('liveHz').textContent='Waiting for audio…';$('tuneStatus').textContent='Ready when you are';
+}
+function tick(){
+ if(!analyser)return;
+ const b=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(b);
+ const f=estimatePitch(b,audioCtx.sampleRate);
+ if(f&&f>65&&f<900){
+  const m=freqToMidi(f),name=noteName(m),nearest=midiToFreq(Math.round(m)),c=centsOff(f,nearest);
+  $('liveNote').textContent=name;$('liveName').textContent=(c>0?'+':'')+Math.round(c)+' cents from '+name;
+  $('liveHz').textContent=f.toFixed(1)+' Hz';
+  $('needle').style.left=(50+Math.max(-48,Math.min(48,c))*0.95)+'%';
+  $('tuneStatus').textContent=Math.abs(c)<12?'In tune ✓':c<0?'A little flat':'A little sharp';
+  $('tuneStatus').style.color=Math.abs(c)<12?'var(--green)':Math.abs(c)<35?'var(--yellow)':'var(--red)';
+  updateMatch(f);
+ }else{$('liveNote').textContent='—';$('liveName').textContent='Sing a steady note';$('liveHz').textContent='Listening…'}
+ raf=requestAnimationFrame(tick);
+}
+function updateMatch(f){
+ const c=centsOff(f,activeTarget),clamped=Math.max(-50,Math.min(50,c));
+ $('matchNeedle').style.left=(50+clamped)+'%';
+ $('matchScore').textContent=Math.abs(c)<10?'Excellent':Math.abs(c)<25?'Close':Math.abs(c)<50?'Keep adjusting':'Keep singing';
+ $('matchStatus').textContent=Math.abs(c)<10?'You matched it! ✓':c<0?'A little higher': 'A little lower';
+ $('matchStatus').style.color=Math.abs(c)<10?'var(--green)':'var(--yellow)';
+}
+function playTone(freq,duration=.9,when=0){
+ audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==='suspended')audioCtx.resume();
+ const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=freq;
+ g.gain.setValueAtTime(.0001,audioCtx.currentTime+when);g.gain.exponentialRampToValueAtTime(.18,audioCtx.currentTime+when+.04);g.gain.setValueAtTime(.18,audioCtx.currentTime+when+duration-.08);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+when+duration);
+ o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+when);o.stop(audioCtx.currentTime+when+duration);
+}
+function makeTarget(){
+ const range=$('range').value;let lo=range==='low'?45:range==='high'?60:52,hi=range==='low'?57:range==='high'?72:64;
+ let midi=Math.floor(lo+Math.random()*(hi-lo+1));activeTarget=midiToFreq(midi);
+ $('targetNote').textContent=noteName(midi);$('targetHz').textContent=activeTarget.toFixed(1)+' Hz';
+ $('matchScore').textContent='—';$('matchStatus').textContent=stream?'Sing the note':'Start the microphone to try it';
+ $('matchNeedle').style.left='50%';
+}
+function makeMelody(){
+ const base=52+Math.floor(Math.random()*8);let steps=[0,2,4,2,0, -2,0];melody=[0,1,2].map(()=>midiToFreq(base+steps[Math.floor(Math.random()*steps.length)]));
+ const bars=$('melodyBars');bars.innerHTML='';
+ melody.forEach((f,i)=>{let d=document.createElement('div');d.className='noteBar';d.style.height=(34+(freqToMidi(f)-48)*5)+'px';bars.appendChild(d)});
+ $('melodyPrompt').textContent='Listen to the 3-note pattern';$('melodyStatus').textContent='Ready to listen';
+}
+function playMelody(){
+ audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ melody.forEach((f,i)=>{playTone(f,.55,i*.72);});
+ $('melodyStatus').textContent='Listen, then sing it back';
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+ document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));
+}));
+$('startMic').addEventListener('click',startMic);$('stopMic').addEventListener('click',stopMic);
+$('playTarget').addEventListener('click',()=>playTone(activeTarget,1.15));
+$('newTarget').addEventListener('click',makeTarget);$('range').addEventListener('change',makeTarget);
+$('playMelody').addEventListener('click',playMelody);$('nextMelody').addEventListener('click',makeMelody);
+makeTarget();makeMelody();
+window.addEventListener('pagehide',stopMic);
+})();
+</script>
+</body></html>
