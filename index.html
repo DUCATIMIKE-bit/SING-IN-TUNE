@@ -151,12 +151,19 @@ function updateMatch(f){
  $('matchStatus').textContent=Math.abs(c)<10?'You matched it! ✓':c<0?'A little higher': 'A little lower';
  $('matchStatus').style.color=Math.abs(c)<10?'var(--green)':'var(--yellow)';
 }
-function playTone(freq,duration=.9,when=0){
+async function ensureAudio(){
  audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
- if(audioCtx.state==='suspended')audioCtx.resume();
+ if(audioCtx.state!=='running')await audioCtx.resume();
+ if(audioCtx.state!=='running')throw new Error('Audio could not start');
+}
+function scheduleTone(freq,duration=.9,when=0){
  const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=freq;
  g.gain.setValueAtTime(.0001,audioCtx.currentTime+when);g.gain.exponentialRampToValueAtTime(.18,audioCtx.currentTime+when+.04);g.gain.setValueAtTime(.18,audioCtx.currentTime+when+duration-.08);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+when+duration);
  o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+when);o.stop(audioCtx.currentTime+when+duration);
+}
+async function playTone(freq,duration=.9,when=0){
+ try{await ensureAudio();scheduleTone(freq,duration,when)}
+ catch(e){$('melodyStatus').textContent='Audio could not start. Check your iPhone volume and browser settings.';$('matchStatus').textContent='Audio could not start. Check your iPhone volume and browser settings.';}
 }
 function makeTarget(){
  const range=$('range').value;let lo=range==='low'?45:range==='high'?60:52,hi=range==='low'?57:range==='high'?72:64;
@@ -171,10 +178,12 @@ function makeMelody(){
  melody.forEach((f,i)=>{let d=document.createElement('div');d.className='noteBar';d.style.height=(34+(freqToMidi(f)-48)*5)+'px';bars.appendChild(d)});
  $('melodyPrompt').textContent='Listen to the 3-note pattern';$('melodyStatus').textContent='Ready to listen';
 }
-function playMelody(){
- audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
- melody.forEach((f,i)=>{playTone(f,.55,i*.72);});
- $('melodyStatus').textContent='Listen, then sing it back';
+async function playMelody(){
+ try{
+  await ensureAudio();
+  melody.forEach((f,i)=>{scheduleTone(f,.55,i*.72);});
+  $('melodyStatus').textContent='Listen, then sing it back';
+ }catch(e){$('melodyStatus').textContent='Audio could not start. Check your iPhone volume and browser settings.';}
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
